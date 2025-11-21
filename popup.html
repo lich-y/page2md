@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page2MD</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Page2MD</h1>
+      <p class="subtitle">选择页面元素后，结果将显示在这里</p>
+      <button id="startSelectionBtn" class="start-btn">开始选择</button>
+    </header>
+    
+    <div class="content-area">
+      <div class="result-container">
+        <div class="result-header">
+          <span>转换结果</span>
+          <button id="copyBtn" class="copy-btn" title="复制到剪贴板">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            复制
+          </button>
+        </div>
+        <div id="resultContent" class="result-content">
+          <div class="empty-state">
+            <p>👆 点击"开始选择"按钮或使用右键菜单开始选择页面元素</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div id="notification" class="notification hidden">
+      <span id="notificationText">已复制到剪贴板！</span>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
+

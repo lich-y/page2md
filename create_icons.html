@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script>
+function createIcon(size) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  
+  // 渐变背景
+  const gradient = ctx.createLinearGradient(0, 0, size, size);
+  gradient.addColorStop(0, '#667eea');
+  gradient.addColorStop(1, '#764ba2');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, size, size);
+  
+  // 绘制P2M文字
+  ctx.fillStyle = 'white';
+  ctx.font = `bold ${size * 0.35}px Arial`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('P2M', size / 2, size / 2);
+  
+  return canvas.toDataURL('image/png');
+}
+
+// 创建并下载图标
+[16, 48, 128].forEach(size => {
+  const dataUrl = createIcon(size);
+  const link = document.createElement('a');
+  link.download = `icon${size}.png`;
+  link.href = dataUrl;
+  link.click();
+});
+</script>
+</head>
+<body>
+<p>打开此HTML文件，图标将自动下载</p>
+</body>
+</html>

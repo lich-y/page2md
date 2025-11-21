@@ -1,0 +1,25 @@
+# 扩展打包文件
+*.crx
+*.pem
+*.appx
+*.zip
+
+# 图标文件（如果不想提交）
+# icons/*.png
+
+# 依赖
+node_modules/
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 日志
+*.log
+
