@@ -1,33 +1,29 @@
-// 扩展安装时创建右键菜单
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: "convertToMarkdown",
-    title: "转换为Markdown",
+    title: "转换为 Markdown",
     contexts: ["page", "selection"]
+  });
+  
+  chrome.contextMenus.create({
+    id: "convertSelectionToMarkdown",
+    title: "转换选中内容为 Markdown",
+    contexts: ["selection"]
   });
 });
 
-// 监听右键菜单点击
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "convertToMarkdown") {
-    // 向当前标签页发送消息，启动选择模式
     chrome.tabs.sendMessage(tab.id, { action: "startSelection" });
+  } else if (info.menuItemId === "convertSelectionToMarkdown") {
+    chrome.tabs.sendMessage(tab.id, { action: "convertSelection" });
   }
 });
 
-// 注意：由于manifest中设置了default_popup，action.onClicked不会触发
-// 用户可以通过popup内的"开始选择"按钮或右键菜单来启动选择模式
-
-// 监听来自content script的消息（显示结果）
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'showResult') {
-    // 结果已经存储到storage，尝试打开popup显示结果
-    // 注意：由于Chrome的限制，无法直接打开popup，但可以通过以下方式：
-    // 1. 结果已存储到storage，用户重新打开popup时会自动显示
-    // 2. 可以发送通知提醒用户
     console.log('Markdown result received, stored in storage');
     
-    // 可选：发送通知提醒用户
     if (request.markdown) {
       chrome.notifications.create({
         type: 'basic',
@@ -41,4 +37,3 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
   return true;
 });
-
