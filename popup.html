@@ -7,39 +7,140 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Page2MD</h1>
-      <p class="subtitle">选择页面元素后，结果将显示在这里</p>
-      <button id="startSelectionBtn" class="start-btn">开始选择</button>
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+        </div>
+        <div class="title-group">
+          <h1 class="title">Page2MD</h1>
+          <span class="version">v1.0.0</span>
+        </div>
+      </div>
+      <button id="themeToggle" class="icon-btn" title="切换主题">
+        <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
     </header>
-    
-    <div class="content-area">
-      <div class="result-container">
+
+    <div class="main-content">
+      <div class="action-bar">
+        <button id="startSelectionBtn" class="primary-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"></path>
+            <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"></path>
+            <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"></path>
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path>
+          </svg>
+          开始选择
+        </button>
+        <button id="historyBtn" class="secondary-btn" title="历史记录">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          历史
+        </button>
+      </div>
+
+      <div class="settings-bar">
+        <div class="setting-item">
+          <label class="setting-label">复制格式</label>
+          <div class="format-toggle">
+            <button class="format-option active" data-format="standard">标准</button>
+            <button class="format-option" data-format="compressed">压缩</button>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label class="setting-label">复制后关闭</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="autoCloseToggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="result-section">
         <div class="result-header">
-          <span>转换结果</span>
-          <button id="copyBtn" class="copy-btn" title="复制到剪贴板">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            复制
-          </button>
+          <span class="result-title">转换结果</span>
+          <div class="result-actions">
+            <button id="clearBtn" class="icon-btn small" title="清空">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+            <button id="copyBtn" class="copy-btn" title="复制到剪贴板">
+              <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span class="copy-text">复制</span>
+            </button>
+          </div>
         </div>
         <div id="resultContent" class="result-content">
           <div class="empty-state">
-            <p>👆 点击"开始选择"按钮或使用右键菜单开始选择页面元素</p>
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="9" y1="9" x2="15" y2="9"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+            <p>点击「开始选择」按钮<br>或使用右键菜单开始转换</p>
           </div>
         </div>
       </div>
     </div>
-    
-    <div id="notification" class="notification hidden">
-      <span id="notificationText">已复制到剪贴板！</span>
+
+    <div id="historyPanel" class="history-panel hidden">
+      <div class="history-header">
+        <h3>历史记录</h3>
+        <button id="closeHistoryBtn" class="icon-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="historyList" class="history-list">
+        <div class="empty-history">
+          <p>暂无历史记录</p>
+        </div>
+      </div>
+      <div class="history-footer">
+        <button id="clearHistoryBtn" class="text-btn">清空历史</button>
+      </div>
     </div>
+
+    <div id="overlay" class="overlay hidden"></div>
   </div>
-  
+
+  <div id="toast" class="toast hidden">
+    <span id="toastMessage"></span>
+  </div>
+
   <script src="popup.js"></script>
 </body>
 </html>
-
