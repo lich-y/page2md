@@ -1890,7 +1890,8 @@ function saveToHistory(markdown) {
     
     chrome.storage.local.set({ page2mdHistory: history }, () => {
       if (chrome.runtime.lastError) {
-        console.error('Error saving history:', chrome.runtime.lastError);
+        const errorMessage = chrome.runtime.lastError.message || String(chrome.runtime.lastError);
+        console.error('Error saving history:', errorMessage);
       }
     });
   });
@@ -1901,7 +1902,8 @@ function sendToPopup(markdown) {
   
   chrome.storage.local.set({ markdownResult: markdown }, () => {
     if (chrome.runtime.lastError) {
-      console.error('Error storing markdown:', chrome.runtime.lastError);
+      const errorMessage = chrome.runtime.lastError.message || String(chrome.runtime.lastError);
+      console.error('Error storing markdown:', errorMessage);
       return;
     }
     
@@ -1912,7 +1914,7 @@ function sendToPopup(markdown) {
       markdown: markdown 
     }, (response) => {
       if (chrome.runtime.lastError) {
-        const errorMsg = chrome.runtime.lastError.message;
+        const errorMsg = chrome.runtime.lastError.message || String(chrome.runtime.lastError) || 'Unknown error';
         if (!errorMsg.includes('Receiving end does not exist') && 
             !errorMsg.includes('Could not establish connection')) {
           console.error('Error sending message:', errorMsg);

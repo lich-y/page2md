@@ -117,7 +117,8 @@ function saveToHistory(markdown) {
     
     chrome.storage.local.set({ page2mdHistory: history }, () => {
       if (chrome.runtime.lastError) {
-        console.error('Error saving history:', chrome.runtime.lastError);
+        const errorMessage = chrome.runtime.lastError.message || String(chrome.runtime.lastError);
+        console.error('Error saving history:', errorMessage);
       }
     });
   });
@@ -316,10 +317,22 @@ function saveSettings() {
 startSelectionBtn.addEventListener('click', async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab) {
+    if (tab.url && (tab.url.startsWith('chrome://') || tab.url.startsWith('chrome-extension://') || tab.url.startsWith('about:'))) {
+      showToast('无法在 Chrome 内部页面上使用此功能', 3000);
+      return;
+    }
+    
     chrome.tabs.sendMessage(tab.id, { action: 'startSelection' }, (response) => {
       if (chrome.runtime.lastError) {
-        console.error('Error sending message:', chrome.runtime.lastError);
-        showToast('无法连接到页面，请刷新页面后重试', 3000);
+        const errorMessage = chrome.runtime.lastError.message || String(chrome.runtime.lastError);
+        console.error('Error sending message:', errorMessage);
+        
+        if (errorMessage.includes('Receiving end does not exist') || 
+            errorMessage.includes('Could not establish connection')) {
+          showToast('页面未就绪，请刷新页面后重试', 3000);
+        } else {
+          showToast('无法连接到页面: ' + errorMessage, 3000);
+        }
       } else {
         window.close();
       }
