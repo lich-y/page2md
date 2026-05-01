@@ -1,3 +1,9 @@
+// 防止脚本重复注入
+if (window.__page2md_injected__) {
+  console.log('Page2MD already injected, skipping');
+} else {
+  window.__page2md_injected__ = true;
+
 // 选择模式状态
 let isSelectionMode = false;
 let selectionOverlay = null;
@@ -1996,3 +2002,5 @@ if (document.readyState === 'loading') {
 } else {
   ensureTurndownReady();
 }
+
+} // 关闭防止重复注入的 if 块

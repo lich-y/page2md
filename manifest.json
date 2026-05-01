@@ -8,7 +8,8 @@
     "contextMenus",
     "clipboardWrite",
     "notifications",
-    "storage"
+    "storage",
+    "scripting"
   ],
   "host_permissions": [
     "<all_urls>"

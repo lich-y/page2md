@@ -62,7 +62,7 @@ async function copyToClipboard(text) {
     
     return true;
   } catch (err) {
-    console.error('复制失败:', err);
+    console.log('navigator.clipboard failed, trying fallback:', err.message);
     try {
       const textArea = document.createElement('textarea');
       textArea.value = text;
@@ -90,7 +90,7 @@ async function copyToClipboard(text) {
       
       return true;
     } catch (fallbackErr) {
-      console.error('降级复制也失败:', fallbackErr);
+      console.warn('Copy failed:', fallbackErr.message);
       showToast('复制失败，请手动复制', 3000);
       return false;
     }
@@ -118,7 +118,7 @@ function saveToHistory(markdown) {
     chrome.storage.local.set({ page2mdHistory: history }, () => {
       if (chrome.runtime.lastError) {
         const errorMessage = chrome.runtime.lastError.message || String(chrome.runtime.lastError);
-        console.error('Error saving history:', errorMessage);
+        console.log('History save failed:', errorMessage);
       }
     });
   });
@@ -314,29 +314,95 @@ function saveSettings() {
   });
 }
 
-startSelectionBtn.addEventListener('click', async () => {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (tab) {
-    if (tab.url && (tab.url.startsWith('chrome://') || tab.url.startsWith('chrome-extension://') || tab.url.startsWith('about:'))) {
-      showToast('无法在 Chrome 内部页面上使用此功能', 3000);
-      return;
-    }
+async function injectContentScripts(tabId) {
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId: tabId },
+      files: ['libs/turndown.js', 'content.js']
+    });
     
+    return true;
+  } catch (error) {
+    console.log('Script injection attempt failed:', error.message);
+    return false;
+  }
+}
+
+async function tryStartSelection(tab) {
+  return new Promise((resolve) => {
     chrome.tabs.sendMessage(tab.id, { action: 'startSelection' }, (response) => {
       if (chrome.runtime.lastError) {
         const errorMessage = chrome.runtime.lastError.message || String(chrome.runtime.lastError);
-        console.error('Error sending message:', errorMessage);
-        
-        if (errorMessage.includes('Receiving end does not exist') || 
-            errorMessage.includes('Could not establish connection')) {
-          showToast('页面未就绪，请刷新页面后重试', 3000);
-        } else {
-          showToast('无法连接到页面: ' + errorMessage, 3000);
-        }
+        console.log('Content script not ready:', errorMessage);
+        resolve({ success: false, error: errorMessage });
       } else {
-        window.close();
+        resolve({ success: true, response: response });
       }
     });
+  });
+}
+
+startSelectionBtn.addEventListener('click', async () => {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab) {
+    showToast('无法获取当前标签页', 3000);
+    return;
+  }
+
+  if (tab.url && (tab.url.startsWith('chrome://') || tab.url.startsWith('chrome-extension://') || tab.url.startsWith('about:'))) {
+    showToast('无法在 Chrome 内部页面上使用此功能', 3000);
+    return;
+  }
+
+  startSelectionBtn.disabled = true;
+  startSelectionBtn.textContent = '正在连接...';
+  startSelectionBtn.style.opacity = '0.7';
+
+  try {
+    let result = await tryStartSelection(tab);
+
+    if (!result.success) {
+      if (result.error.includes('Receiving end does not exist') || 
+          result.error.includes('Could not establish connection')) {
+        
+        showToast('页面未就绪，正在尝试注入脚本...', 2000);
+        
+        const injected = await injectContentScripts(tab.id);
+        
+        if (injected) {
+          await new Promise(r => setTimeout(r, 300));
+          
+          result = await tryStartSelection(tab);
+          
+          if (result.success) {
+            window.close();
+            return;
+          }
+        }
+        
+        showToast('脚本注入失败，请刷新页面后重试', 4000);
+      } else {
+        showToast('无法连接到页面: ' + result.error, 3000);
+      }
+    } else {
+      window.close();
+      return;
+    }
+  } catch (error) {
+    console.error('Unexpected error:', error);
+    showToast('发生错误: ' + (error.message || '未知错误'), 3000);
+  } finally {
+    startSelectionBtn.disabled = false;
+    startSelectionBtn.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"></path>
+        <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"></path>
+        <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"></path>
+        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path>
+      </svg>
+      开始选择
+    `;
+    startSelectionBtn.style.opacity = '1';
   }
 });
 
